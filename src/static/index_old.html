@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Guru Ji - आपका व्यक्तिगत वैदिक मार्गदर्शक</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.guru {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.guru .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-container input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-container input:focus {
+            border-color: #667eea;
+        }
+
+        .input-container button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .input-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .input-container button:active {
+            transform: translateY(0);
+        }
+
+        .input-container button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .clear-button {
+            padding: 10px 20px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .clear-button:hover {
+            background: #ff5252;
+        }
+
+        .loading {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .loading span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .welcome-message h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .welcome-message p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Scrollbar styling */
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .proactive-controls {
+            padding: 15px;
+            background: #f0f0f0;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .proactive-controls label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .proactive-controls select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .notification-area {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notification {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateX(100%);
+            animation: slideIn 0.5s forwards, fadeOut 0.5s 4.5s forwards;
+            min-width: 250px;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        .notification.stress {
+            background: #f44336;
+        }
+
+        .notification.sedentary {
+            background: #ff9800;
+        }
+
+        .notification.morning {
+            background: #2196F3;
+        }
+
+        .notification.night {
+            background: #673AB7;
+        }
+
+        .notification.low-activity {
+            background: #00BCD4;
+        }
+
+        .notification h4 {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🙏 AI Guru Ji</h1>
+            <p>आपका व्यक्तिगत वैदिक मार्गदर्शक | Your Personal Vedic Mentor</p>
+            <div style="margin-top: 10px; font-size: 12px;">
+                <span id="userGreeting"></span>
+                <a href="/profile.html" style="color: white; text-decoration: underline; margin-left: 10px;" id="profileLink">Edit Profile</a>
+            </div>
+        </div>
+        
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <h2>नमस्ते! 🌟</h2>
+                <p>मैं Guru Ji हूं, आपका व्यक्तिगत वैदिक मार्गदर्शक।<br>
+                जीवन, करियर, स्वास्थ्य, रिश्ते और आध्यात्मिकता में मार्गदर्शन के लिए मुझसे कुछ भी पूछें।</p>
+                <p style="margin-top: 15px; font-size: 14px; opacity: 0.8;">
+                    I am Guru Ji, your personal Vedic mentor.<br>
+                    Ask me anything about life, career, health, relationships, and spirituality.
+                </p>
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <input 
+                type="text" 
+                id="userInput" 
+                placeholder="अपना सवाल यहां लिखें... | Type your question here..."
+                onkeypress="handleKeyPress(event)"
+            />
+            <button id="sendButton" onclick="sendMessage()">भेजें | Send</button>
+        </div>
+        <div style="text-align: center; padding-bottom: 10px;">
+            <button class="clear-button" onclick="clearHistory()">Clear History</button>
+        </div>
+
+        <div class="proactive-controls">
+            <label for="activitySelector">Simulate User Activity:</label>
+            <select id="activitySelector" onchange="setActivity(this.value)">
+                <option value="none">-- Select Activity --</option>
+                <option value="sedentary">Sitting for > 1 hour</option>
+                <option value="morning">It's 7:00 AM (Morning Routine)</option>
+                <option value="high-screen-time">On phone for > 2 hours</option>
+                <option value="late-night">It's 11:00 PM (Late Night Activity)</option>
+                <option value="low-activity">Low step count by 4:00 PM</option>
+                <option value="stress">Feeling stressed (Simulated)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="notification-area" id="notificationArea"></div>
+
+    <script>
+        const API_BASE_URL = '/api/guru-ji';
+        let sessionId = 'session_' + Date.now();
+        let isLoading = false;
+        let currentActivity = 'none';
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !isLoading) {
+                sendMessage();
+            }
+        }
+
+        function addMessage(content, isUser) {
+            const chatContainer = document.getElementById('chatContainer');
+            
+            // Remove welcome message if it exists
+            const welcomeMessage = chatContainer.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'guru'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showLoading() {
+            const chatContainer = document.getElementById('chatContainer');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message guru';
+            loadingDiv.id = 'loadingIndicator';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            const loadingSpinner = document.createElement('div');
+            loadingSpinner.className = 'loading';
+            loadingSpinner.innerHTML = '<span></span><span></span><span></span>';
+            
+            contentDiv.appendChild(loadingSpinner);
+            loadingDiv.appendChild(contentDiv);
+            chatContainer.appendChild(loadingDiv);
+            
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideLoading() {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            if (loadingIndicator) {
+                loadingIndicator.remove();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const sendButton = document.getElementById('sendButton');
+            const message = input.value.trim();
+            
+            if (!message || isLoading) return;
+            
+            // Add user message to chat
+            addMessage(message, true);
+            input.value = '';
+            
+            // Disable input and button
+            isLoading = true;
+            input.disabled = true;
+            sendButton.disabled = true;
+            
+            // Show loading indicator
+            showLoading();
+            
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await fetch(`${API_BASE_URL}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: sessionId,
+                        user_id: userId
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Hide loading and add Guru Ji's response
+                hideLoading();
+                addMessage(data.response, false);
+                
+            } catch (error) {
+                hideLoading();
+                addMessage('क्षमा करें, कुछ गलत हो गया। कृपया पुनः प्रयास करें। | Sorry, something went wrong. Please try again.', false);
+                console.error('Error:', error);
+            } finally {
+                // Re-enable input and button
+                isLoading = false;
+                input.disabled = false;
+                sendButton.disabled = false;
+                input.focus();
+            }
+        }
+
+        async function clearHistory() {
+            if (!confirm('क्या आप वार्तालाप इतिहास साफ़ करना चाहते हैं? | Do you want to clear the conversation history?')) {
+                return;
+            }
+            
+            try {
+                await fetch(`${API_BASE_URL}/clear`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionId
+                    })
+                });
+                
+                // Clear chat container
+                const chatContainer = document.getElementById('chatContainer');
+                chatContainer.innerHTML = `
+                    <div class="welcome-message">
+                        <h2>नमस्ते! 🌟</h2>
+                        <p>मैं Guru Ji हूं, आपका व्यक्तिगत वैदिक मार्गदर्शक।</p>
+                        <p style="margin-top: 15px; font-size: 14px; opacity: 0.8;">
+                            I am Guru Ji, your personal Vedic mentor.<br>
+                            Ask me anything about life, career, health, relationships, and spirituality.
+                        </p>
+                    </div>
+                `;
+                
+                // Generate new session ID
+                sessionId = 'session_' + Date.now();
+                
+            } catch (error) {
+                alert('Error clearing history: ' + error.message);
+                console.error('Error:', error);
+            }
+        }
+
+        // Proactive Notifications Logic
+        const activityScenarios = {
+            'sedentary': "User has been sitting for > 1 hour.",
+            'morning': "It's 7:00 AM (Morning Routine).",
+            'high-screen-time': "User has been on the phone for > 2 hours continuously.",
+            'late-night': "It's 11:00 PM (Late Night Activity).",
+            'low-activity': "Step count is < 2000 by 4:00 PM.",
+            'stress': "User is showing signs of stress (simulated)."
+        };
+
+        function setActivity(activity) {
+            currentActivity = activity;
+            if (activity !== 'none') {
+                triggerProactiveAdvice(activityScenarios[activity], activity);
+            }
+        }
+
+        async function triggerProactiveAdvice(scenario, type) {
+            try {
+                const userId = localStorage.getItem('userId');
+                const response = await fetch(`${API_BASE_URL}/proactive-advice`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        scenario: scenario,
+                        user_id: userId
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                showNotification(data.advice, type);
+
+            } catch (error) {
+                console.error('Error fetching proactive advice:', error);
+            }
+        }
+
+        function showNotification(message, type) {
+            const notificationArea = document.getElementById('notificationArea');
+            const notificationDiv = document.createElement('div');
+            notificationDiv.className = `notification ${type}`;
+            notificationDiv.innerHTML = `<h4>Guru Ji says:</h4><p>${message}</p>`;
+            notificationArea.appendChild(notificationDiv);
+
+            // Remove notification after 5 seconds
+            setTimeout(() => {
+                notificationDiv.remove();
+            }, 5000);
+        }
+
+        // Check if user has a profile
+        function checkUserProfile() {
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('userName');
+            
+            if (userId && userName) {
+                document.getElementById('userGreeting').textContent = `नमस्ते ${userName}! | Hello ${userName}!`;
+            } else {
+                // Redirect to profile setup if no profile exists
+                // Uncomment the line below to enforce profile setup
+                // window.location.href = '/profile.html';
+            }
+        }
+        
+        checkUserProfile();
+        
+        // Focus on input when page loads
+        document.getElementById('userInput').focus();
+    </script>
+</body>
+</html>
